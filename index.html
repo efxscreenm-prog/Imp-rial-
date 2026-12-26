@@ -83,7 +83,24 @@ td.dc{position:sticky;right:0;background:var(--card);box-shadow:-8px 0 8px -8px 
 .adm-resource .note{margin:5px 0 0}
 @media(max-width:560px){.adm-resource{align-items:flex-start;flex-direction:column}.adm-resource .btn{width:100%}}
 </style>
-</head>
+<style id="efx-style">
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#fff;--card:#fff;--ink:#111827;--mute:#6b7280;--line:#e8eaee;--acc:#111827;--acc2:#eef0f4;--head:#fff;--headink:#111827;--stripe:#f8f9fb}}
+:root[data-theme=light]{--bg:#fff;--card:#fff;--ink:#111827;--mute:#6b7280;--line:#e8eaee;--acc:#111827;--acc2:#eef0f4;--head:#fff;--headink:#111827;--stripe:#f8f9fb}
+html{background:linear-gradient(135deg,#8ec5fc,#b8a4f0) fixed;min-height:100%}
+body{margin:14px auto;max-width:1500px;border-radius:22px;overflow:hidden;box-shadow:0 20px 50px rgba(30,40,90,.25)}
+header{border-bottom:1px solid var(--line);padding:14px 18px 0}
+nav button{color:var(--mute);border-radius:10px;padding:9px 14px}
+nav button[aria-selected=true]{background:var(--acc2);color:var(--ink);font-weight:600}
+.card,.kpi{border-radius:14px;box-shadow:0 1px 3px rgba(16,24,40,.07)}
+.btn,button,input,select{border-radius:10px}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) th{background:#f6f7f9;color:#374151}}
+:root[data-theme=light] th{background:#f6f7f9;color:#374151}
+@media(min-width:1000px){body{display:grid;grid-template-columns:250px 1fr}header{grid-column:1;border-right:1px solid var(--line);border-bottom:0;padding:16px 12px;min-height:calc(100vh - 28px)}header .top{flex-direction:column}header .brand{flex-direction:column;align-items:flex-start}header .hb{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%}nav{flex-direction:column;overflow:visible}nav button{text-align:left}main{grid-column:2}}
+@media(max-width:999px){body{margin:0;border-radius:0}html{background:none}}
+header .logo{width:100%;max-width:210px;height:auto;border-radius:10px}header h1{font-size:17px}header .top{justify-content:flex-start;gap:12px}header nav{margin-top:8px}header .sub{color:var(--mute)}
+header .hb button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer;font:inherit;font-size:13px}
+@media(min-width:1000px){header{position:sticky;top:0;align-self:start;height:calc(100vh - 28px);overflow:auto;min-height:0}}
+</style></head>
 <body>
 
 <div id="auth" style="display:flex;position:fixed;inset:0;z-index:70;background:var(--bg);align-items:flex-start;justify-content:center;padding:16px;overflow:auto"><div class="card" id="auth-c" style="width:min(460px,100%);margin:auto"></div></div>
@@ -98,7 +115,7 @@ td.dc{position:sticky;right:0;background:var(--card);box-shadow:-8px 0 8px -8px 
 <dialog id="ask"></dialog>
 <script type="text/template" id="admin-tpl"><!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Administration · La Cave Impériale</title>
 <style>
-:root{--bg:#f6f4f5;--card:#fff;--ink:#22161c;--line:#ddd2d7;--vin:#6d1638;color-scheme:light dark}
+:root{--bg:#f6f4f5;--card:#fff;--ink:#22161c;--line:#ddd2d7;--vin:#111827;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#191215;--card:#251b20;--ink:#f2e9ed;--line:#43323a;--vin:#a83a64}}
 body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--vin);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -205,9 +222,9 @@ function calc(){
  const A={},C={};S.articles.forEach(a=>{A[a.n.trim().toLowerCase()]=a;const k=(a.c||'').trim().toUpperCase();if(k&&!(k in C))C[k]=a});
  const mk=(x,so)=>{const a=A[(x.n||'').trim().toLowerCase()],q=+x.q||0,K=a?+a.sc||1:1,t=x.t,av=so&&x.m==='Avarie';
   const pu=a?(av?0:(t==='Gros'?a.pg:a.pd)):'';const eq=t==='Gros'?q:t==='Détail'?Math.floor(q/K/.5)*.5:'';
-  return{a,pu,mt:(+pu||0)*q,u:t==='Gros'?q*K:q,eq:so&&x.m!=='Vente'?'':eq}};
+  return{a,pu,mt:Math.max((+pu||0)*q-(so&&!av?(x.rt==='Par article'?(+x.rd||0)*q:(+x.rd||0)):0),0),u:t==='Gros'?q*K:q,eq:so&&x.m!=='Vente'?'':eq}};
  const E=S.entrees.map((x,k)=>{const m=mk(x),r=[x.d,x.n,m.a?m.a.c:'',m.a?m.a.cat:'',x.t,x.q,m.pu,m.mt,x.obs,m.eq,x.f,x.rl,x.sr,m.u];r.k=k;r.a=m.a;return r});
- const So=S.sorties.map((x,k)=>{const m=mk(x,1),r=[x.d,x.n,m.a?m.a.c:'',m.a?m.a.cat:'',x.m,x.t,x.q,m.pu,m.mt,x.cl,x.p,x.obs,m.eq,x.rl,x.sr,'','','','','','','',m.u,x.pa,x.dp];r.k=k;r.a=m.a;return r});
+ const So=S.sorties.map((x,k)=>{const m=mk(x,1),r=[x.d,x.n,m.a?m.a.c:'',m.a?m.a.cat:'',x.m,x.t,x.q,m.pu,m.mt,x.cl,x.p,x.obs,m.eq,x.rl,x.sr,'','','','','','','',m.u,x.pa,x.dp,x.rd||0,x.rt||'Sur le total'];r.k=k;r.a=m.a;return r});
  const ec={},sc={},eg={},sg={};
  E.forEach(r=>{const n=r.a&&r.a.n;if(n){ec[n]=(ec[n]||0)+r[13];eg[n]=(eg[n]||0)+(+r[9]||0)}});
  So.forEach(r=>{const n=r.a&&r.a.n;if(n){sc[n]=(sc[n]||0)+r[22];sg[n]=(sg[n]||0)+(+r[12]||0)}});
@@ -261,13 +278,13 @@ async function scanArt(){const o=await scanGet();if(!o)return;const a=findArt(o)
  S.articles.push(artFromQR(o));save();refresh();await uiAlert('Article « '+o.n+' » ajouté. Renseignez le stock initial si besoin.')}
 async function scanMove(src){if(!IS_STAFF&&isClosed(TODAY))return uiAlert('La journée du '+dd(TODAY)+' est clôturée : seul un administrateur peut y ajouter des lignes.');
  const o=await scanGet();if(!o)return;let a=findArt(o);if(!a){a=artFromQR(o);S.articles.push(a)}
- const so=src==='sorties',r=so?{d:TODAY,n:a.n,m:'Vente',t:'Détail',q:1,cl:'',p:'Payé',obs:'Scan QR',rl:0,sr:'',pa:null,dp:null}:{d:TODAY,n:a.n,t:'Gros',q:1,obs:'Scan QR',f:o.f||'',rl:0,sr:''};
+ const so=src==='sorties',r=so?{d:TODAY,n:a.n,m:'Vente',t:o.m==='G'?'Gros':'Détail',q:1,cl:'',p:'Payé',obs:'Scan QR',rl:0,sr:'',pa:null,dp:null,rd:0,rt:'Sur le total'}:{d:TODAY,n:a.n,t:o.m==='D'?'Détail':'Gros',q:1,obs:'Scan QR',f:o.f||'',rl:0,sr:''};
  S[src].push(r);save();refresh();
- const ok=await new Promise(res=>{const d=$('#ask');d.innerHTML=`<p style="margin-top:0"><b>${esc(a.n)}</b> enregistré en ${so?'sortie':'entrée'} le ${dd(TODAY)}.<br>Confirmez les détails :</p><p>Type <select id="cs-t" class="ed">${['Gros','Détail'].map(x=>`<option${x===r.t?' selected':''}>${x}</option>`).join('')}</select> Quantité <input id="cs-q" type="number" min="0.5" step="any" class="ed" value="1" style="width:5em"></p>${so?'<p>Statut <select id="cs-s" class="ed"><option value="P">Payé</option><option value="C">Crédit</option><option value="A">Non acquis (avarie)</option></select></p><p id="cs-c" hidden><input id="cs-n" class="ed" placeholder="Nom du client" style="width:100%"></p>':''}<p id="cs-e" class="note" style="color:var(--bad)"></p><p style="display:flex;gap:8px;justify-content:flex-end"><button class="btn alt" id="cs-no" type="button">Annuler l’ajout</button><button class="btn" id="cs-ok" type="button">Confirmer</button></p>`;
+ const ok=await new Promise(res=>{const d=$('#ask');d.innerHTML=`<p style="margin-top:0"><b>${esc(a.n)}</b> enregistré en ${so?'sortie':'entrée'} le ${dd(TODAY)}.<br>Confirmez les détails :</p><p>Type <select id="cs-t" class="ed">${['Gros','Détail'].map(x=>`<option${x===r.t?' selected':''}>${x}</option>`).join('')}</select> Quantité <input id="cs-q" type="number" min="0.5" step="any" class="ed" value="1" style="width:5em"></p>${so?'<p>Statut <select id="cs-s" class="ed"><option value="P">Payé</option><option value="C">Crédit</option><option value="A">Non acquis (avarie)</option></select></p><p id="cs-c" hidden><input id="cs-n" class="ed" placeholder="Nom du client" style="width:100%"></p><p>Réduction <input id="cs-r" type="number" min="0" step="any" class="ed" value="0" style="width:6em"> F <select id="cs-rt" class="ed"><option>Sur le total</option><option>Par article</option></select></p>':''}<p id="cs-e" class="note" style="color:var(--bad)"></p><p style="display:flex;gap:8px;justify-content:flex-end"><button class="btn alt" id="cs-no" type="button">Annuler l’ajout</button><button class="btn" id="cs-ok" type="button">Confirmer</button></p>`;
   const done=v=>{d.onclick=d.onchange=d.oncancel=null;d.close();res(v)};d.oncancel=e=>e.preventDefault();
   d.onchange=e=>{if(e.target.id==='cs-s')$('#cs-c').hidden=e.target.value!=='C'};
   d.onclick=e=>{if(e.target.id==='cs-no')done(false);if(e.target.id==='cs-ok'){const q=+$('#cs-q').value;if(!(q>0))return $('#cs-e').textContent='Quantité invalide.';
-   r.t=$('#cs-t').value;r.q=q;if(so){const st=$('#cs-s').value;if(st==='C'){const n=$('#cs-n').value.trim();if(!n)return $('#cs-e').textContent='Indiquez le nom du client.';r.p='Crédit';r.cl=n}else if(st==='A'){r.m='Avarie';r.p='N/A'}}done(true)}};d.showModal()});
+   r.t=$('#cs-t').value;r.q=q;if(so){const rd=+$('#cs-r').value;if(!(rd>=0))return $('#cs-e').textContent='Réduction invalide.';r.rd=rd;r.rt=$('#cs-rt').value;const st=$('#cs-s').value;if(st==='C'){const n=$('#cs-n').value.trim();if(!n)return $('#cs-e').textContent='Indiquez le nom du client.';r.p='Crédit';r.cl=n}else if(st==='A'){r.m='Avarie';r.p='N/A'}}done(true)}};d.showModal()});
  if(!ok){const i=S[src].indexOf(r);if(i>=0)S[src].splice(i,1)}save();refresh()}
 let DEFER=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e});
 addEventListener('DOMContentLoaded',()=>{const b=$('#inst');if(!b)return;if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)b.hidden=true;
@@ -344,7 +361,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.cl
 $('#s-lock').addEventListener('click',e=>{if(e.target.id==='pwok')pwSubmit()});
 $('#pwb').onclick=()=>openPwd('chg');
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)};
-const th=$('#theme');th.onclick=()=>{const r=document.documentElement,dk=getComputedStyle(r).getPropertyValue('--bg').trim()==='#17110a';r.dataset.theme=dk?'light':'dark';th.textContent=dk?'Thème sombre':'Thème clair'};
+const th=$('#theme');th.onclick=()=>{const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dk?'light':'dark';th.textContent=dk?'Thème sombre':'Thème clair'};
 $('#savef').onclick=()=>{const js=JSON.stringify({ts:Date.now(),s:S}).replace(/</g,'\\u003c');
  const out=PRISTINE.replace(/(<script id="saved" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+js+b);
  dl(new Blob([out],{type:'text/html'}),'Gestion_Stock_Cave.html');uiAlert('Fichier enregistré dans vos téléchargements. Remplacez l’ancien Gestion_Stock_Cave.html par ce nouveau fichier : il contient toutes vos modifications.')};
@@ -376,7 +393,7 @@ grid(S_('art'),[{i:0,h:'Code',e:'t',m:'c'},{i:1,h:'Désignation'},{i:2,h:'Catég
 S_('ent').insertAdjacentHTML('afterbegin',HINT);
 grid(S_('ent'),[{i:0,h:'Date',e:'d',m:'d'},{i:1,h:'Désignation',e:'a',m:'n'},{i:2,h:'Code'},{i:3,h:'Catégorie'},{i:4,h:'Type',e:SEL.t,m:'t'},{i:5,h:'Quantité',n:1,e:'n',m:'q',sum:1},{i:6,h:'Prix unitaire',n:1,f:F},{i:7,h:'Montant',n:1,f:M,sum:1,sf:M},{i:8,h:'Observations',e:'t',m:'obs'},{i:9,h:'Équiv. gros',n:1,f:F},{i:10,h:'Fournisseur',e:'t',m:'f'},{i:11,h:'Reliquat',n:1,e:'n',m:'rl'},{i:12,h:'Statut reliquat',e:SEL.sr,m:'sr'},{i:13,h:'Qté en unités',n:1,sum:1}],()=>R.E,{src:'entrees',lk:1,scan:()=>scanMove('entrees'),del:1,filters:[{i:0,label:'Date',fmt:dd},{i:3,label:'Catégorie'}],add:()=>({d:LD('entrees'),n:'',t:'Gros',q:1,obs:'',f:'',rl:0,sr:''})});
 S_('sor').insertAdjacentHTML('afterbegin',HINT);
-grid(S_('sor'),[{i:0,h:'Date',e:'d',m:'d'},{i:1,h:'Désignation',e:'a',m:'n'},{i:2,h:'Code'},{i:3,h:'Catégorie'},{i:4,h:'Motif',e:SEL.m,m:'m'},{i:5,h:'Type',e:SEL.t,m:'t'},{i:6,h:'Quantité',n:1,e:'n',m:'q'},{i:7,h:'Prix unitaire',n:1,f:F},{i:8,h:'Montant',n:1,f:M,sum:1,sf:M},{i:9,h:'Client / débiteur',e:'t',m:'cl'},{i:10,h:'Paiement',e:SEL.p,m:'p'},{i:11,h:'Observations',e:'t',m:'obs'},{i:12,h:'Équiv. gros',n:1,f:F},{i:13,h:'Reliquat',n:1,e:'n',m:'rl'},{i:14,h:'Statut reliquat',e:SEL.sr,m:'sr'},{i:22,h:'Qté en unités',n:1,sum:1}],()=>R.So,{src:'sorties',lk:1,scan:()=>scanMove('sorties'),del:1,filters:[{i:0,label:'Journée',fmt:dd},{i:3,label:'Catégorie'},{i:4,label:'Motif'},{i:10,label:'Paiement'}],add:()=>({d:LD('sorties'),n:'',m:'Vente',t:'Détail',q:1,cl:'',p:'Payé',obs:'',rl:0,sr:'',pa:null,dp:null})});
+grid(S_('sor'),[{i:0,h:'Date',e:'d',m:'d'},{i:1,h:'Désignation',e:'a',m:'n'},{i:2,h:'Code'},{i:3,h:'Catégorie'},{i:4,h:'Motif',e:SEL.m,m:'m'},{i:5,h:'Type',e:SEL.t,m:'t'},{i:6,h:'Quantité',n:1,e:'n',m:'q'},{i:7,h:'Prix unitaire',n:1,f:F},{i:8,h:'Montant (après réduction)',n:1,f:M,sum:1,sf:M},{i:25,h:'Réduction (F)',n:1,e:'n',m:'rd'},{i:26,h:'Type de réduction',e:['Sur le total','Par article'],m:'rt'},{i:9,h:'Client / débiteur',e:'t',m:'cl'},{i:10,h:'Paiement',e:SEL.p,m:'p'},{i:11,h:'Observations',e:'t',m:'obs'},{i:12,h:'Équiv. gros',n:1,f:F},{i:13,h:'Reliquat',n:1,e:'n',m:'rl'},{i:14,h:'Statut reliquat',e:SEL.sr,m:'sr'},{i:22,h:'Qté en unités',n:1,sum:1}],()=>R.So,{src:'sorties',lk:1,scan:()=>scanMove('sorties'),del:1,filters:[{i:0,label:'Journée',fmt:dd},{i:3,label:'Catégorie'},{i:4,label:'Motif'},{i:10,label:'Paiement'}],add:()=>({d:LD('sorties'),n:'',m:'Vente',t:'Détail',q:1,cl:'',p:'Payé',obs:'',rl:0,sr:'',pa:null,dp:null,rd:0,rt:'Sur le total'})});
 S_('cai').innerHTML=HINT+`<div class="kpis" id="ck"></div><h2>Dettes clients (ventes à crédit)</h2><p class="note">Alimenté par les ventes « Crédit » de Sorties : saisissez seulement le montant payé et la date de paiement.</p><div id="c1"></div><h2>Reliquats à récupérer</h2><p class="note">Alimenté par les colonnes Reliquat des feuilles Entrées et Sorties.</p><div id="c2"></div><h2>Sorties de caisse (espèces retirées)</h2><div id="c3"></div>`;
 grid($('#c1'),[{i:0,h:'Date',f:dd},{i:1,h:'Client / débiteur'},{i:2,h:'Code'},{i:3,h:'Désignation'},{i:4,h:'Montant dû',n:1,f:F,sum:1,sf:M},{i:5,h:'Montant payé',n:1,e:'n',m:'pa',sum:1,sf:M},{i:6,h:'Reste à payer',n:1,f:F,sum:1,sf:M},{i:7,h:'Statut',f:badge},{i:8,h:'Date de paiement',e:'d',m:'dp'}],()=>R.Det,{src:'sorties',filters:[{i:7,label:'Statut'},{i:1,label:'Client'}]});
 grid($('#c2'),[{i:0,h:'Origine'},{i:1,h:'Date',f:dd},{i:2,h:'Client / fournisseur'},{i:3,h:'Code'},{i:4,h:'Désignation'},{i:5,h:'Montant reliquat',n:1,f:F,sum:1,sf:M},{i:6,h:'Statut',f:badge}],()=>R.Rel);
