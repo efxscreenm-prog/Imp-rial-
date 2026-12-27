@@ -127,6 +127,12 @@ main{grid-column:2;min-width:0;padding:14px}#colp{font-size:0;padding:8px}#colp:
 body.open header{position:fixed;left:0;top:0;width:250px;box-shadow:8px 0 30px rgba(0,0,0,.5);overflow:auto}
 body.open header .brand h1,body.open header .brand .sub{display:block}body.open header nav .lb,body.open header nav .lk{display:inline}body.open header .hb button:not(#colp){display:block}
 body.open header nav button{justify-content:flex-start}body.open #colp::before{content:"✕  Fermer"}body.open #colp{font-size:14px}}
+</style><style id="fs-style">
+.fsb{display:block;margin:0 0 6px auto;font-size:12.5px;padding:5px 10px}
+section[data-view=grid] .fsb{display:none}
+.wrap.full{position:fixed;inset:0;z-index:99990;max-height:none;border:0;border-radius:0;background:var(--card)}
+.fbar{position:sticky;top:0;left:0;z-index:6;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);width:100vw;box-sizing:border-box}
+.wrap.full thead th{top:49px}
 </style></head>
 <body>
 
@@ -737,7 +743,16 @@ async function cloudInit(){if(!SBC.url||!SBC.anonKey||/COLLER/i.test(SBC.url+SBC
  SB.auth.onAuthStateChange((ev,ses)=>{if(ev==='TOKEN_REFRESHED'||ev==='USER_UPDATED')return;if(ev==='PASSWORD_RECOVERY'){RECOVERING=true;return}if(RECOVERING&&ses)return;
   const u=ses&&ses.user;if(u&&USER&&u.id===USER.id&&AUTHED){USER=u;return}setTimeout(()=>onAuth(u||null),0)})}
 
-function refresh(){calc();$('#ds').innerHTML=S.staff.map(x=>`<option value="${esc(x.c)}">${esc(x.nom+' '+x.pn)}</option>`).join('');dash();caisse();cmd();$('#dc').innerHTML=S.articles.map(a=>`<option value="${esc(a.c)}">${esc(a.n)}</option>`).join('');$('#du').innerHTML=[...new Set(S.articles.map(a=>a.u).filter(Boolean))].sort().map(n=>`<option value="${esc(n)}">`).join('');$('#dl').innerHTML=[...S.articles].map(a=>a.n).sort((a,b)=>a.localeCompare(b,'fr')).map(n=>`<option value="${esc(n)}">`).join('');G.forEach(g=>g.draw())}
+function addFs(){document.querySelectorAll('.wrap').forEach(w=>{const q=w.previousElementSibling;if(w.classList.contains('full')||(q&&q.classList.contains('fsb')))return;w.insertAdjacentHTML('beforebegin','<button class="btn alt fsb" type="button">⤢ Tableau complet</button>')})}
+function fsOpen(w){const sec=w.closest('section'),h=sec&&sec.querySelector('.ph h1');w.classList.add('full');document.documentElement.style.overflow='hidden';
+ w.insertAdjacentHTML('afterbegin',`<div class="fbar"><b>${esc(h?h.textContent:'')}</b><span style="flex:1"></span><button class="btn alt" type="button" data-z="-">A−</button><button class="btn alt" type="button" data-z="+">A+</button><button class="btn alt" type="button" data-z="fit">Tout voir</button><button class="btn" type="button" data-z="x">✕ Fermer</button></div>`);w.scrollTo(0,0)}
+function fsZoom(w,a){const tb=w.querySelector('table');let z=+(w.dataset.z||1);
+ if(a==='x'){const b=w.querySelector('.fbar');b&&b.remove();tb.style.zoom='';w.dataset.z='';w.classList.remove('full');document.documentElement.style.overflow='';return}
+ if(a==='fit'){tb.style.zoom=1;z=Math.max(.2,Math.min(1,(w.clientWidth-4)/tb.offsetWidth))}else z=Math.max(.2,Math.min(2,z+(a==='+'?.15:-.15)));
+ tb.style.zoom=z;w.dataset.z=z;w.scrollTo(0,0)}
+document.addEventListener('click',e=>{const f=e.target.closest('.fsb');if(f)return fsOpen(f.nextElementSibling);const z=e.target.closest('.fbar [data-z]');if(z)fsZoom(z.closest('.wrap'),z.dataset.z)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){const w=document.querySelector('.wrap.full');if(w)fsZoom(w,'x')}});
+function refresh(){calc();$('#ds').innerHTML=S.staff.map(x=>`<option value="${esc(x.c)}">${esc(x.nom+' '+x.pn)}</option>`).join('');dash();caisse();cmd();$('#dc').innerHTML=S.articles.map(a=>`<option value="${esc(a.c)}">${esc(a.n)}</option>`).join('');$('#du').innerHTML=[...new Set(S.articles.map(a=>a.u).filter(Boolean))].sort().map(n=>`<option value="${esc(n)}">`).join('');$('#dl').innerHTML=[...S.articles].map(a=>a.n).sort((a,b)=>a.localeCompare(b,'fr')).map(n=>`<option value="${esc(n)}">`).join('');G.forEach(g=>g.draw());addFs()}
 (function(){calc();refresh();const h0=location.hash.slice(1).replace(/[^a-z]/g,'');show(NAV.some(n=>n[0]===h0)?h0:'cmd')})();
 cloudInit();
     </script>
