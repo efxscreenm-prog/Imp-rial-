@@ -133,12 +133,12 @@ section[data-view=grid] .fsb{display:none}
 .wrap.full{position:fixed;inset:0;z-index:99990;max-height:none;border:0;border-radius:0;background:var(--card)}
 .fbar{position:sticky;top:0;left:0;z-index:6;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);width:100vw;box-sizing:border-box}
 .wrap.full thead th{top:49px}
-</style></head>
+</style><style>body.offmode .ed,body.offmode .add,body.offmode .x,body.offmode .scn{pointer-events:none;opacity:.55}</style></head>
 <body>
 
 <div id="auth" style="display:flex;position:fixed;inset:0;z-index:70;background:var(--bg);align-items:flex-start;justify-content:center;padding:16px;overflow:auto"><div class="card" id="auth-c" style="width:min(460px,100%);margin:auto"></div></div>
 <header>
- <div class="top"><div class="brand"><img id="logo" class="logo" alt="La Cave Impériale"><div><h1>Gestion de stock de cave Impériale</h1><p class="sub" id="sub"></p><p class="sub" id="serv"></p><p class="sub" id="acct"></p><p class="sub" id="sync"></p></div></div><div class="hb"><button id="colp" type="button" title="Réduire le menu">« Réduire</button><button id="inst" type="button">📲 Télécharger l’application</button><button id="outb" type="button" hidden>Se déconnecter</button><button id="pwb" type="button">Mot de passe</button><button id="savef" type="button">Enregistrer</button><button id="reset" type="button">Réinitialiser</button><button id="theme" type="button">Thème sombre</button></div></div>
+ <div class="top"><div class="brand"><img id="logo" class="logo" alt="La Cave Impériale"><div><h1>Gestion de stock de cave Impériale</h1><p class="sub" id="sub"></p><p class="sub" id="serv"></p><p class="sub" id="acct"></p><p class="sub" id="sync"></p></div></div><div class="hb"><button id="colp" type="button" title="Réduire le menu">« Réduire</button><button id="inst" type="button">📲 Télécharger l’application</button><button id="upd" type="button">🔄 Mettre l’application à jour</button><button id="outb" type="button" hidden>Se déconnecter</button><button id="pwb" type="button">Mot de passe</button><button id="savef" type="button">Enregistrer</button><button id="reset" type="button">Réinitialiser</button><button id="theme" type="button">Thème sombre</button></div></div>
  <nav id="nav" role="tablist"></nav>
 </header>
 <main><div id="dbbar"></div>
@@ -670,7 +670,7 @@ async function onAuth(u){UNSUBA.splice(0).forEach(f=>{try{f()}catch(e){}});ADMRU
  UNSUBA.push(live('abonnements',()=>SB.from('abonnements').select('*').eq('user_id',u.id).maybeSingle(),r=>{SUB=mapSub(r.data);onSub()}));
  UNSUBA.push(live('paiements',()=>SB.from('paiements').select('*').eq('user_id',u.id).order('cree_at',{ascending:false}),r=>{MYPAY=(r.data||[]).map(mapPay);renderAbo()}));
  if(IS_ADMIN)startAdmin();chip();navR();renderAbo()}
-function onSub(){chip();renderAbo();const b=blocked();if(b){stopData();navR();show('abo')}else{if(!DB)startData();navR();if(WASB!==false)show(CUR==='abo'||WASB===null?'cmd':CUR)}WASB=b}
+function onSub(){saveOff();chip();renderAbo();const b=blocked();if(b){stopData();navR();show('abo')}else{if(!DB)startData();navR();if(WASB!==false)show(CUR==='abo'||WASB===null?'cmd':CUR)}WASB=b}
 setInterval(()=>{if(AUTHED&&USER&&Date.now()>expMs(USER)){LOGMSG='Votre session de 24 h a expiré. Veuillez vous reconnecter.';SB.auth.signOut()}},15000);
 $('#outb').onclick=async()=>{LOGMSG='Vous êtes déconnecté.';try{await SB.auth.signOut()}catch(e){}try{localStorage.removeItem('cave_v2')}catch(e){}};
 /* ---------- page Abonnement ---------- */
@@ -734,8 +734,12 @@ async function syncPhoto(u){let z=document.getElementById('ph');if(!u){z&&z.remo
  if(!z){z=document.createElement('label');z.id='ph';z.title='Changer ma photo';z.style.cursor='pointer';$('#acct').before(z)}
  z.innerHTML=(data&&data.photo?'<img alt="Ma photo" style="width:48px;height:48px;border-radius:50%" src="'+esc(data.photo)+'">':'<u>Ajouter ma photo</u>')+'<input type="file" accept="image/*" hidden>';
  z.querySelector('input').onchange=async e=>{try{const photo=await petitePhoto(e.target.files[0]);const r=await SB.from('profiles').update({photo}).eq('id',u.id);if(r.error)throw r.error;syncPhoto(u)}catch(x){uiAlert('Photo non enregistrée.')}}}
+function saveOff(){try{if(AUTHED&&USER&&!OFFMODE)localStorage.setItem('cave_off',JSON.stringify({uid:USER.id,email:USER.email,sub:SUB,exp:expMs(USER)}))}catch(e){}}
+function offlineStart(){try{const r=JSON.parse(localStorage.getItem('cave_off')||'null');if(!r||Date.now()>r.exp||!localStorage.getItem('cave_v2'))return false;
+ USER={id:r.uid,email:r.email};AUTHED=true;IS_ADMIN=false;IS_STAFF=false;SUB=r.sub;PROFILE=null;MYPAY=[];OFFMODE=true;
+ $('#auth').style.display='none';$('#outb').hidden=true;document.body.classList.add('offmode');chip();navR();renderAbo();show(blocked()?'abo':(CUR==='abo'?'cmd':CUR));netBar();return true}catch(e){return false}}
 async function cloudInit(){if(!SBC.url||!SBC.anonKey||/COLLER/i.test(SBC.url+SBC.anonKey)){authUI('config');return}
- authUI('wait');let M_;try{M_=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm')}catch(e){authUI('login','Impossible de charger le service : vérifiez votre connexion internet.');return}
+ authUI('wait');if(!navigator.onLine&&offlineStart())return;let M_;try{M_=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm')}catch(e){if(offlineStart())return;authUI('login','Impossible de charger le service : vérifiez votre connexion internet.');return}
  SB=M_.createClient(SBC.url,SBC.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
  try{const{data:tf}=await SB.from('tarifs').select('*');(tf||[]).forEach(t=>{if(PLANS[t.plan])PLANS[t.plan].p=+t.prix})}catch(e){}
  try{const r=await SB.from('cave_reglages').select('valeur').eq('cle','icone').maybeSingle();if(r.data&&r.data.valeur){APPICON=r.data.valeur;setManifest()}}catch(e){}
@@ -743,6 +747,27 @@ async function cloudInit(){if(!SBC.url||!SBC.anonKey||/COLLER/i.test(SBC.url+SBC
  SB.auth.onAuthStateChange((ev,ses)=>{if(ev==='TOKEN_REFRESHED'||ev==='USER_UPDATED')return;if(ev==='PASSWORD_RECOVERY'){RECOVERING=true;return}if(RECOVERING&&ses)return;
   const u=ses&&ses.user;if(u&&USER&&u.id===USER.id&&AUTHED){USER=u;return}setTimeout(()=>onAuth(u||null),0)})}
 
+/* ---------- mise à jour de l'application ---------- */
+function efxToast(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;z-index:2147483000;box-shadow:0 6px 20px rgba(0,0,0,.3);font:14px system-ui,sans-serif;max-width:90vw;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}
+let OFFMODE=false;
+async function majApp(){const b=document.getElementById('upd'),t=b&&b.textContent,set=x=>{if(b){b.disabled=x!=null;b.textContent=x==null?t:x}};
+ if(!navigator.onLine)return efxToast('Pas de connexion : réessayez dès que vous êtes en ligne.');
+ set('⏳ Mise à jour…');
+ try{try{typeof save==='function'&&save()}catch(e){}
+  const u=location.href.split('#')[0].split('?')[0],reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  if(reg){await reg.update().catch(()=>{});const sw=reg.active||(await navigator.serviceWorker.ready).active;
+   const r=await new Promise((ok,ko)=>{const ch=new MessageChannel(),tm=setTimeout(()=>ko(new Error('délai dépassé : réseau trop lent, réessayez')),60000);ch.port1.onmessage=e=>{clearTimeout(tm);e.data.ok?ok(e.data):ko(new Error(e.data.error))};sw.postMessage({t:'REFRESH',url:u},[ch.port2])});
+   if(!r.changed&&!reg.waiting){efxToast('✅ Application déjà à jour');set(null);return}
+   try{sessionStorage.setItem('maj_ok',r.lm||'1')}catch(e){}location.reload()}
+  else{const r=await fetch(u,{cache:'reload'});if(!r.ok)throw new Error('serveur injoignable ('+r.status+')');try{sessionStorage.setItem('maj_ok',r.headers.get('last-modified')||'1')}catch(e){}location.reload()}
+ }catch(e){alert('Mise à jour impossible : '+e.message);set(null)}}
+document.addEventListener('click',e=>{if(e.target.closest('#upd'))majApp()});
+function netBar(){let b=document.getElementById('netb');if(!b){b=document.createElement('div');b.id='netb';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483001;background:#b45309;color:#fff;text-align:center;font:13px system-ui,sans-serif;padding:6px 10px';document.body.appendChild(b)}
+ if(OFFMODE){b.textContent='Mode hors ligne : consultation seulement';b.hidden=false}else if(!navigator.onLine){b.textContent='Pas de connexion Internet';b.hidden=false}else b.hidden=true}
+addEventListener('offline',netBar);addEventListener('online',()=>{if(OFFMODE)return location.reload();netBar()});addEventListener('load',netBar);
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>{const urls=[...new Set(performance.getEntriesByType('resource').map(x=>x.name))].filter(u=>/^https?:/.test(u)&&!/supabase\.co/.test(u));r.active&&r.active.postMessage({t:'WARM',urls})},4000)).catch(()=>{})});
+try{const v=sessionStorage.getItem('maj_ok');if(v){sessionStorage.removeItem('maj_ok');addEventListener('load',()=>{const d=v==='1'?null:new Date(v),m=document.createElement('div');m.textContent='✅ Application mise à jour'+(d&&!isNaN(d)?' · version du '+d.toLocaleDateString('fr-FR')+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'');
+ m.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;z-index:2147483000;box-shadow:0 6px 20px rgba(0,0,0,.3);font:14px system-ui,sans-serif';document.body.appendChild(m);setTimeout(()=>m.remove(),5000)})}}catch(e){}
 function addFs(){document.querySelectorAll('.wrap').forEach(w=>{const q=w.previousElementSibling;if(w.classList.contains('full')||(q&&q.classList.contains('fsb')))return;w.insertAdjacentHTML('beforebegin','<button class="btn alt fsb" type="button">⤢ Tableau complet</button>')})}
 function fsOpen(w){const sec=w.closest('section'),h=sec&&sec.querySelector('.ph h1');w.classList.add('full');document.documentElement.style.overflow='hidden';
  w.insertAdjacentHTML('afterbegin',`<div class="fbar"><b>${esc(h?h.textContent:'')}</b><span style="flex:1"></span><button class="btn alt" type="button" data-z="-">A−</button><button class="btn alt" type="button" data-z="+">A+</button><button class="btn alt" type="button" data-z="fit">Tout voir</button><button class="btn" type="button" data-z="x">✕ Fermer</button></div>`);w.scrollTo(0,0)}
@@ -757,5 +782,18 @@ function refresh(){calc();$('#ds').innerHTML=S.staff.map(x=>`<option value="${es
 cloudInit();
     </script>
 <div id="app-version" style="text-align:center;padding:12px;color:var(--mute);font-size:11px">La Cave Impériale · Version fusionnée · Données historiques préservées</div>
+<script>
+/* Affichage complet : tous les tableaux tiennent en largeur (toutes les colonnes) et s'affichent sur toute leur longueur. */
+(function(){const K='efx_fv',on=()=>{try{return localStorage.getItem(K)!=='0'}catch(e){return true}};let t;
+ function fit(){const fv=on();document.querySelectorAll('table').forEach(tb=>{if(tb.closest('.wrap.full'))return;const w=tb.parentElement;if(!w||!tb.getClientRects().length)return;
+  tb.style.zoom='';if(!fv)return;const a=w.clientWidth,n=tb.offsetWidth;if(a>0&&n>a+2)tb.style.zoom=Math.max(.2,a/n)});lab()}
+ const sched=()=>{clearTimeout(t);t=setTimeout(fit,120)};
+ function lab(){const b=document.getElementById('fvb');if(b)b.textContent='⇔ Affichage complet : '+(on()?'oui':'non')}
+ const host=document.querySelector('.hb')||document.getElementById('side'),u=document.getElementById('upd');
+ if(host){const b=document.createElement('button');b.id='fvb';b.type='button';b.onclick=()=>{try{localStorage.setItem(K,on()?'0':'1')}catch(e){}fit()};u?u.before(b):host.appendChild(b)}
+ new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});addEventListener('resize',sched);addEventListener('load',fit);
+ if(typeof show==='function'){const s0=show;window.show=function(){const r=s0.apply(this,arguments);sched();return r}}
+ fit()})();
+</script>
 </body>
 </html>
