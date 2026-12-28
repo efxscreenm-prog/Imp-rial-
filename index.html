@@ -133,7 +133,13 @@ section[data-view=grid] .fsb{display:none}
 .wrap.full{position:fixed;inset:0;z-index:99990;max-height:none;border:0;border-radius:0;background:var(--card)}
 .fbar{position:sticky;top:0;left:0;z-index:6;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);width:100vw;box-sizing:border-box}
 .wrap.full thead th{top:49px}
-</style><style>body.offmode .ed,body.offmode .add,body.offmode .x,body.offmode .scn{pointer-events:none;opacity:.55}</style></head>
+</style><style>body.offmode .ed,body.offmode .add,body.offmode .x,body.offmode .scn{pointer-events:none;opacity:.55}</style><style id="scroll-style">
+.wrap{max-height:72vh;max-height:72dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+.wrap.full{max-height:none}
+tfoot td{position:sticky;bottom:0;z-index:2;background:var(--card);box-shadow:0 -2px 0 var(--line);font-weight:700}
+.add{position:fixed!important;right:14px;bottom:150px;z-index:60;border-radius:999px!important;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+@media(min-width:1000px){.add{position:static!important;box-shadow:none;border-radius:10px!important}}
+</style></head>
 <body>
 
 <div id="auth" style="display:flex;position:fixed;inset:0;z-index:70;background:var(--bg);align-items:flex-start;justify-content:center;padding:16px;overflow:auto"><div class="card" id="auth-c" style="width:min(460px,100%);margin:auto"></div></div>
@@ -784,7 +790,7 @@ cloudInit();
 <div id="app-version" style="text-align:center;padding:12px;color:var(--mute);font-size:11px">La Cave Impériale · Version fusionnée · Données historiques préservées</div>
 <script>
 /* Affichage complet : tous les tableaux tiennent en largeur (toutes les colonnes) et s'affichent sur toute leur longueur. */
-(function(){const K='efx_fv',on=()=>{try{return localStorage.getItem(K)!=='0'}catch(e){return true}};let t;
+(function(){const K='efx_fv',on=()=>{try{return localStorage.getItem(K)==='1'}catch(e){return false}};let t;
  function fit(){const fv=on();document.querySelectorAll('table').forEach(tb=>{if(tb.closest('.wrap.full'))return;const w=tb.parentElement;if(!w||!tb.getClientRects().length)return;
   tb.style.zoom='';if(!fv)return;const a=w.clientWidth,n=tb.offsetWidth;if(a>0&&n>a+2)tb.style.zoom=Math.max(.2,a/n)});lab()}
  const sched=()=>{clearTimeout(t);t=setTimeout(fit,120)};
